@@ -2,12 +2,11 @@ name: ashiato
 
 services:
   recorder:
-    # genkan の Caddy (https://ashiato.ansanloms.org) が 127.0.0.1:8084 へ proxy する。
+    # genkan の Caddy (https://ashiato.ansanloms.org) が 127.0.0.1:8083 へ proxy する。
     # 全インターフェースに公開すると LAN から Caddy を迂回して届くので 127.0.0.1 に限る。
-    # ceres では移行元の旧 Recorder が 8083 を使っているので、移行中に同時に存在してもぶつからないよう 8084 にする。
     image: docker.io/owntracks/recorder:1.0.7
     ports:
-      - "127.0.0.1:8084:8083"
+      - "127.0.0.1:8083:8083"
     # data/ は uid 1000 が書く前提なので、root で動かさない。
     user: "1000:1000"
     restart: unless-stopped
