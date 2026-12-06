@@ -1,28 +1,13 @@
 name: ashiato
 
 services:
-  tailscale:
-    image: docker.io/tailscale/tailscale:v1.104.7
-    # host に port を出さない。tailnet からだけ届くようにする。
-    restart: unless-stopped
-    environment:
-      TS_AUTHKEY: ${TS_AUTHKEY:?TS_AUTHKEY を .env に設定する}
-      TS_HOSTNAME: ashiato
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_SERVE_CONFIG: /config/serve.json
-      TS_AUTH_ONCE: "true"
-    volumes:
-      - type: volume
-        source: tailscale-state
-        target: /var/lib/tailscale
-    configs:
-      - source: tailscale-serve
-        target: /config/serve.json
   recorder:
-    # recorder は tailscale と network namespace を共有しない (network_mode: service:tailscale を使わない)。
-    # tailscale コンテナだけが再起動すると docker は新しい netns を割り当てるので、
-    # 古い netns を共有していた recorder には届かなくなる。そのため compose の network 越しに proxy する。
+    # genkan の Caddy (https://ashiato.ansanloms.org) が 127.0.0.1:8084 へ proxy する。
+    # 全インターフェースに公開すると LAN から Caddy を迂回して届くので 127.0.0.1 に限る。
+    # ceres では移行元の旧 Recorder が 8083 を使っているので、移行中に同時に存在してもぶつからないよう 8084 にする。
     image: docker.io/owntracks/recorder:1.0.7
+    ports:
+      - "127.0.0.1:8084:8083"
     # data/ は uid 1000 が書く前提なので、root で動かさない。
     user: "1000:1000"
     restart: unless-stopped
@@ -31,8 +16,7 @@ services:
       OTR_PORT: "0"
       # image 1.0.7 同梱の /config/recorder.conf は OTR_HTTPHOST をコメントアウトしている。
       # 起動中のコンテナは 0.0.0.0:8083 で待ち受けていたが、image の既定に依存しないよう明示する。
-      # port は host に出さない。ただし compose の bridge network には待ち受けるので、
-      # tailscale コンテナ、同じ compose network の他のコンテナ、docker host (コンテナ IP 経由) からは届く。
+      # コンテナ内の待ち受けであり、host への公開は ports で 127.0.0.1 に限る。
       OTR_HTTPHOST: 0.0.0.0
     volumes:
       - type: bind
@@ -41,16 +25,3 @@ services:
         bind:
           # docker がホスト側ディレクトリを root 所有で作ると uid 1000 の recorder が書けない。
           create_host_path: false
-configs:
-  tailscale-serve:
-    content: |
-      {
-        "TCP": { "80": { "HTTP": true } },
-        "Web": {
-          "ashiato.${TS_TAILNET:?TS_TAILNET を .env に設定する}:80": {
-            "Handlers": { "/": { "Proxy": "http://recorder:8083" } }
-          }
-        }
-      }
-volumes:
-  tailscale-state:
