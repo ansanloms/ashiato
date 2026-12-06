@@ -1,0 +1,26 @@
+name: ashiato
+
+services:
+  recorder:
+    # genkan の Caddy (https://ashiato.ansanloms.org) が 127.0.0.1:8083 へ proxy する。
+    # 全インターフェースに公開すると LAN から Caddy を迂回して届くので 127.0.0.1 に限る。
+    image: docker.io/owntracks/recorder:1.0.7
+    ports:
+      - "127.0.0.1:8083:8083"
+    # data/ は uid 1000 が書く前提なので、root で動かさない。
+    user: "1000:1000"
+    restart: unless-stopped
+    environment:
+      # MQTT を使わず、HTTP だけで受ける。
+      OTR_PORT: "0"
+      # image 1.0.7 同梱の /config/recorder.conf は OTR_HTTPHOST をコメントアウトしている。
+      # 起動中のコンテナは 0.0.0.0:8083 で待ち受けていたが、image の既定に依存しないよう明示する。
+      # コンテナ内の待ち受けであり、host への公開は ports で 127.0.0.1 に限る。
+      OTR_HTTPHOST: 0.0.0.0
+    volumes:
+      - type: bind
+        source: ./data/recorder
+        target: /store
+        bind:
+          # docker がホスト側ディレクトリを root 所有で作ると uid 1000 の recorder が書けない。
+          create_host_path: false
