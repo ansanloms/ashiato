@@ -1,0 +1,15 @@
+# 端末の username と topic を対応させる。
+# Android の OwnTracks は owntracks/<username>/<deviceId> に publish し、
+# owntracks/<username>/<deviceId>/cmd を subscribe する。
+# %c は使わない。Android の clientId は username と deviceId を連結したもので、
+# topic の階層とは一致しない。
+# pattern はどの user にも適用される。
+pattern readwrite owntracks/%u/#
+
+# 端末へ cmd を送る側。
+user todaimori
+topic write owntracks/+/+/cmd
+
+# 位置を受ける側 (Recorder を MQTT に繋ぐときに使う)。
+user recorder
+topic read owntracks/#
