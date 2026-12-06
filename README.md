@@ -46,11 +46,11 @@ curl 'https://ashiato.ansanloms.org/api/0/last'
 curl 'https://ashiato.ansanloms.org/api/0/locations?user=<user>&device=<device>&from=2026-01-01'
 ```
 
-ceres 上のコンテナ (todaimori の server 等) からも同じ URL で読める。genkan が ceres の docker bridge からの接続を通すためである。
+ashiato と同じホストのコンテナ (todaimori の server 等) からも同じ URL で読める。genkan がホストの docker bridge からの接続を通すためである。
 
 ## 公開範囲
 
-Recorder は認証を持たない。境界は genkan の Caddy の remote_ip による tailnet と ceres の docker bridge への限定と、127.0.0.1 への bind である。tailnet 内の端末と ceres 上のコンテナは、誰でも位置を送れ、履歴を読める。
+Recorder は認証を持たない。境界は genkan の Caddy の remote_ip による tailnet とホストの docker bridge への限定と、127.0.0.1 への bind である。tailnet 内の端末と同じホストのコンテナは、誰でも位置を送れ、履歴を読める。
 
 Recorder は 127.0.0.1 にだけ公開しているので、LAN からは届かない。
 
