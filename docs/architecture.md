@@ -10,7 +10,7 @@ ashiato の compose が動かすもの、外への口、経路、依存関係を
 flowchart LR
   phone_http["端末 (HTTP モード)"]
   phone_mqtt["端末 (MQTT モード)"]
-  reader["読む側 (todaimori 等)"]
+  reader["読む側"]
 
   subgraph proxy["前段の Caddy"]
     caddy_ashiato["https://&lt;ashiato のホスト&gt;"]
@@ -53,7 +53,7 @@ flowchart LR
 
 ### cmd (サーバから端末へ)
 
-端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。同じホストの todaimori の server コンテナは前段の Caddy を経由して `wss://<broker のホスト>` に繋ぎ、broker のユーザ `todaimori` で publish する。経緯は ansanloms/ashiato#2 にある。
+端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。読む側は前段の Caddy を経由して `wss://<broker のホスト>` に繋ぎ、cmd の topic に書けるユーザで publish する。経緯は ansanloms/ashiato#2 にある。
 
 ### 読み取り
 

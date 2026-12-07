@@ -12,7 +12,7 @@
    cp .env.example .env
    ```
 
-3. broker のユーザを作る。ユーザは端末ごとの username、`todaimori`、`recorder` である。`recorder` のパスワードは手順 2 と同じにする。`-c` はファイルを新しく作るので、最初のユーザにだけ付ける。
+3. broker のユーザを作る。ユーザは端末ごとの username と、`mosquitto/acl` に書いてあるユーザである。`recorder` のパスワードは手順 2 と同じにする。`-c` はファイルを新しく作るので、最初のユーザにだけ付ける。
 
    ```sh
    docker compose run --rm mosquitto mosquitto_passwd -c /mosquitto/passwd/passwd <user>
