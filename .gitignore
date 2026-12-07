@@ -1,15 +1,6 @@
 .env
 # data/ の中身は git に入れない。ただし bind mount の元のディレクトリが clone 直後に存在するよう、.gitkeep だけ入れる。
-# 親ディレクトリが除外されていると .gitkeep の除外解除が効かないので、階層ごとに書く。
-/data/*
-!/data/recorder/
-/data/recorder/*
-!/data/recorder/.gitkeep
-!/data/mosquitto/
-/data/mosquitto/*
-!/data/mosquitto/passwd/
-/data/mosquitto/passwd/*
-!/data/mosquitto/passwd/.gitkeep
-!/data/mosquitto/data/
-/data/mosquitto/data/*
-!/data/mosquitto/data/.gitkeep
+# 除外したディレクトリの中は git が見に行かないので、ディレクトリの除外を解いてから .gitkeep の除外を解く。
+/data/**
+!/data/**/
+!.gitkeep
