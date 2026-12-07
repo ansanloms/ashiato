@@ -10,9 +10,26 @@ services:
     # data/ は uid 1000 が書く前提なので、root で動かさない。
     user: "1000:1000"
     restart: unless-stopped
+    # depends_on だけでは起動の順序しか決まらない。
+    # Recorder 1.0.7 は、最初の MQTT 接続に失敗すると終了する (HTTP の待ち受けより先に mosquitto_connect する)。
+    # broker が 1883 を受け付けるまで待つため、healthy になるのを条件にする。
+    depends_on:
+      mosquitto:
+        condition: service_healthy
     environment:
-      # MQTT を使わず、HTTP だけで受ける。
-      OTR_PORT: "0"
+      # HTTP も受け続ける。/pub は HTTP モードの端末が送る先、/api/0/* は読む側が使う。
+      # それに加えて、同じ compose の broker を購読して MQTT モードの端末の位置も受ける。
+      # broker へは compose の network 内の 1883 (TCP) で繋ぐ。
+      OTR_HOST: mosquitto
+      OTR_PORT: "1883"
+      # broker 側の ACL (mosquitto/acl) で owntracks/# を読めるユーザ。
+      OTR_USER: recorder
+      OTR_PASS: ${OTR_PASS:?OTR_PASS を .env に設定する}
+      # client id を固定する。既定は ot-recorder-<hostname>-<pid> で、コンテナを作り直すたびに変わる。
+      # Recorder は clean session false で繋ぐので、同じ client id なら、止まっている間に publish された位置を再接続で受け取れる。
+      # ただし受け取れるのは QoS 1 以上で publish されたものだけで、broker が client ごとに残せる件数
+      # (mosquitto の max_queued_messages、既定 1000) までである。超えた分は捨てられる。
+      OTR_CLIENTID: ashiato-recorder
       # image 1.0.7 同梱の /config/recorder.conf は OTR_HTTPHOST をコメントアウトしている。
       # 起動中のコンテナは 0.0.0.0:8083 で待ち受けていたが、image の既定に依存しないよう明示する。
       # コンテナ内の待ち受けであり、host への公開は ports で 127.0.0.1 に限る。
@@ -36,6 +53,14 @@ services:
     # data/ は uid 1000 が書く前提なので、root で動かさない。
     user: "1000:1000"
     restart: unless-stopped
+    healthcheck:
+      # 1883 が TCP 接続を受け付けるかだけを見る。認証が要る (匿名は拒む) ので、mosquitto_sub 等で
+      # 繋ぐと compose.yaml に認証情報を書くことになる。busybox の nc (image に同梱) で足りる。
+      test: ["CMD", "nc", "-z", "127.0.0.1", "1883"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
     volumes:
       # 設定と ACL。broker は書かないので読み取り専用にする。
       - type: bind
