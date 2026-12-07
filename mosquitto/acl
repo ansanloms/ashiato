@@ -10,6 +10,10 @@ pattern readwrite owntracks/%u/#
 user todaimori
 topic write owntracks/+/+/cmd
 
-# 位置を受ける側 (Recorder を MQTT に繋ぐときに使う)。
+# 位置を受ける側 (Recorder)。
 user recorder
 topic read owntracks/#
+# Recorder は owntracks/# を購読するので、cmd も届く。
+# cmd が届くと rec ファイルに位置と並んで書かれてしまうので、読ませない。
+# deny は read / write の許可より先に評価される。
+topic deny owntracks/+/+/cmd
