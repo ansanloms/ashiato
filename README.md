@@ -6,7 +6,7 @@
 
 ## 構成
 
-genkan (https://github.com/ansanloms/genkan) の Caddy が `https://ashiato.ansanloms.org` を受け、`127.0.0.1:8083` へ proxy する。Recorder はホストには 127.0.0.1 だけに公開する。
+genkan (https://github.com/ansanloms/genkan) の Caddy が `https://<ashiato のホスト>` を受け、`127.0.0.1:8083` へ proxy する。Recorder はホストには 127.0.0.1 だけに公開する。`<ashiato のホスト>` と `<broker のホスト>` は、genkan で割り当てたホスト名に読み替える。
 
 保存先は `data/recorder/` である。git には入れない。
 
@@ -91,7 +91,7 @@ broker は、サーバから端末へ cmd (setConfiguration 等) を送る経路
 Preferences > Connection で次を設定する。
 
 1. mode を HTTP にする。
-2. URL を `https://ashiato.ansanloms.org/pub` にする。
+2. URL を `https://<ashiato のホスト>/pub` にする。
 3. username と device ID を必ず入れる。アプリはこの 2 つを `X-Limit-U` / `X-Limit-D` header で送り、Recorder はそれで user と device を決める。入れないと `owntracks` / `phone` になる。
 
 ### MQTT モード
@@ -99,7 +99,7 @@ Preferences > Connection で次を設定する。
 Preferences > Connection で次を設定する。
 
 1. mode を MQTT にする。
-2. host を `mqtt.ansanloms.org`、port を `443` にする。
+2. host を `<broker のホスト>`、port を `443` にする。
 3. WebSocket と TLS を有効にする。
 4. Username と Password に、`mosquitto_passwd` で作ったユーザを入れる。Username は topic の user の部分になる (`owntracks/<username>/<deviceId>`)。ACL の `%u` と照合されるので、broker のユーザ名と一致させる。
 5. Identification > Device ID を入れる。topic の device の部分になる。
@@ -123,8 +123,8 @@ compose では、mosquitto が healthy になってから Recorder を起動す�
 - `GET /api/0/locations`: 位置の履歴。`user`、`device`、`from` で絞る。
 
 ```sh
-curl 'https://ashiato.ansanloms.org/api/0/last'
-curl 'https://ashiato.ansanloms.org/api/0/locations?user=<user>&device=<device>&from=2026-01-01'
+curl 'https://<ashiato のホスト>/api/0/last'
+curl 'https://<ashiato のホスト>/api/0/locations?user=<user>&device=<device>&from=2026-01-01'
 ```
 
 ashiato と同じホストのコンテナ (todaimori の server 等) からも同じ URL で読める。genkan がホストの docker bridge からの接続を通すためである。
@@ -141,7 +141,7 @@ broker は Recorder と違い、認証を持つ。パスワードと ACL で、�
 
 移行元の Recorder の保存先から `rec`・`last`・`ghash` のディレクトリと `monitor` のファイルを移す。
 
-1. genkan の Caddyfile に ashiato.ansanloms.org を追加して反映しておく (genkan の docs/setup.md)。
+1. genkan の Caddyfile に `<ashiato のホスト>` を追加して反映しておく (genkan の docs/setup.md)。
 2. 移行元の Recorder を止める。受信を止めて、移している間にデータが増えないようにする。 同じ 8083 を使うので、止めないと新しい Recorder が起動できない。
 3. 4 つをコピーする。
 
@@ -157,4 +157,4 @@ broker は Recorder と違い、認証を持つ。パスワードと ACL で、�
 
 5. 「準備と起動」の手順 2 から 4 (`.env` の `OTR_PASS`、`recorder` を含む broker のユーザ、ACL の権限) を済ませておく。
 6. `docker compose up -d` で起動する。
-7. HTTP モードの端末は、URL を `https://ashiato.ansanloms.org/pub` に変える。
+7. HTTP モードの端末は、URL を `https://<ashiato のホスト>/pub` に変える。

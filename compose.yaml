@@ -2,7 +2,7 @@ name: ashiato
 
 services:
   recorder:
-    # genkan の Caddy (https://ashiato.ansanloms.org) が 127.0.0.1:8083 へ proxy する。
+    # genkan の Caddy (https://<ashiato のホスト>) が 127.0.0.1:8083 へ proxy する。
     # 全インターフェースに公開すると LAN から Caddy を迂回して届くので 127.0.0.1 に限る。
     image: docker.io/owntracks/recorder:1.0.7
     ports:
