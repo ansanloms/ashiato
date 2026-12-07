@@ -57,10 +57,13 @@ services:
       # 1883 が TCP 接続を受け付けるかだけを見る。認証が要る (匿名は拒む) ので、mosquitto_sub 等で
       # 繋ぐと compose.yaml に認証情報を書くことになる。busybox の nc (image に同梱) で足りる。
       test: ["CMD", "nc", "-z", "127.0.0.1", "1883"]
-      interval: 5s
+      # 確かめるたびに broker のログへ接続と切断の 2 行が出るので、起動後は 60 秒ごとにする。
+      # 起動直後 (start_period の間) だけ start_interval で短く確かめ、Recorder を待たせすぎない。
+      interval: 60s
       timeout: 3s
       retries: 10
-      start_period: 5s
+      start_period: 30s
+      start_interval: 2s
     volumes:
       # 設定と ACL。broker は書かないので読み取り専用にする。
       - type: bind
