@@ -1,6 +1,6 @@
 # サーバ構成
 
-ashiato の compose が動かすもの、外への口、経路、依存関係をまとめる。準備と起動、端末の設定、ACL の中身は [README](../README.md) にある。
+ashiato の compose が動かすもの、外への口、経路、依存関係をまとめる。準備と起動は [setup.md](setup.md)、端末の設定は [README](../README.md) にある。
 
 `<ashiato のホスト>` と `<broker のホスト>` は前段のリバースプロキシ (Caddy) に割り当てたホスト名に読み替える。
 
