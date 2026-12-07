@@ -26,13 +26,13 @@ broker は、サーバから端末へ cmd (setConfiguration 等) を送る経路
 
 ## 準備と起動
 
-1. `data/` を作業者で作り、その下の保存先を uid / gid 1000 で作る。Recorder は uid / gid 1000 で動く。作業者が uid 1000 でなければ `install` の行に `sudo` が要る。
+1. `data/recorder/`・`data/mosquitto/passwd/`・`data/mosquitto/data/` は clone に含まれる (中身の無い `.gitkeep` だけを git に入れてある)。Recorder と mosquitto は uid / gid 1000 で動く。git が作ったディレクトリの所有者は clone した人になる。作業者が uid 1000 なら何もしなくてよい。そうでなければ次を実行する。
 
    ```sh
-   mkdir -p data
-   install -d -o 1000 -g 1000 data/recorder
-   install -d -o 1000 -g 1000 data/mosquitto/passwd data/mosquitto/data
+   sudo chown -R 1000:1000 data/recorder data/mosquitto
    ```
+
+   `rm -rf` などでこれらのディレクトリを消すと `.gitkeep` も消える。compose は bind mount の元が無いと作らず、コンテナが起動できない。`docker compose up -d` の前に `git checkout -- data/` で戻し、所有者を上と同じに直す。
 
 2. `.env` を作り、`recorder` のパスワードを `OTR_PASS` に書く。Recorder が broker に繋ぐときに使う。`.env` は git に入れない。compose.yaml が `OTR_PASS` を必須にしているので、`.env` が無いと、次の手順の `docker compose run` を含む全ての `docker compose` が失敗する。値は単一引用符で囲む (`OTR_PASS='...'`)。compose は引用符の無い値の `$` を展開し、` #` 以降をコメントとして扱う。単一引用符の中に単一引用符は書けないので、パスワードに単一引用符を含めない。`.env.example` の値は空なので、パスワードに置き換える。ここに書いたパスワードは、次の手順で broker のユーザ `recorder` に設定するパスワードと同じにする。
 

@@ -1,2 +1,6 @@
 .env
-/data/
+# data/ の中身は git に入れない。ただし bind mount の元のディレクトリが clone 直後に存在するよう、.gitkeep だけ入れる。
+# 除外したディレクトリの中は git が見に行かないので、ディレクトリの除外を解いてから .gitkeep の除外を解く。
+/data/**
+!/data/**/
+!.gitkeep
