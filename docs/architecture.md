@@ -35,14 +35,12 @@ flowchart LR
   phone_mqtt <-- "位置の publish<br/>cmd の受信" --> caddy_broker
   caddy_broker --> mosquitto
   recorder -- "owntracks/# を購読<br/>(1883)" --> mosquitto
-  reader -. "owntracks/+/+/cmd に publish" .-> mosquitto
+  reader -- "owntracks/+/+/cmd に publish" --> caddy_broker
 
   recorder --> data_recorder
   mosquitto --> data_passwd
   mosquitto --> data_mqtt
 ```
-
-読む側が cmd を publish する経路 (点線) はまだ決まっていない。broker の ACL で `todaimori` に書き込みを許しているだけである。
 
 ## 経路
 
@@ -55,7 +53,7 @@ flowchart LR
 
 ### cmd (サーバから端末へ)
 
-端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。経緯は ansanloms/ashiato#2 にある。
+端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。todaimori の server コンテナは genkan の Caddy を経由して `wss://<broker のホスト>` に繋ぎ、broker のユーザ `todaimori` で publish する。経緯は ansanloms/ashiato#2 にある。
 
 ### 読み取り
 
