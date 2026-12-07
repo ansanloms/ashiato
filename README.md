@@ -6,9 +6,9 @@
 
 ## 構成
 
-genkan (https://github.com/ansanloms/genkan) の Caddy の後ろで、Recorder と MQTT broker (Mosquitto) を同じ compose で動かす。位置は HTTP (`/pub`) と MQTT の 2 経路で受け、サーバから端末へ cmd を送る経路は MQTT だけである。
+前段のリバースプロキシ (Caddy) の後ろで、Recorder と MQTT broker (Mosquitto) を同じ compose で動かす。位置は HTTP (`/pub`) と MQTT の 2 経路で受け、サーバから端末へ cmd を送る経路は MQTT だけである。
 
-構成図、経路、公開範囲と認証、broker への依存は [docs/architecture.md](docs/architecture.md) にまとめてある。`<ashiato のホスト>` と `<broker のホスト>` は genkan で割り当てたホスト名に読み替える。
+構成図、経路、公開範囲と認証、broker への依存は [docs/architecture.md](docs/architecture.md) にまとめてある。`<ashiato のホスト>` と `<broker のホスト>` は前段のリバースプロキシに割り当てたホスト名に読み替える。
 
 ## 準備と起動
 

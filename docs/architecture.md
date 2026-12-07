@@ -2,7 +2,7 @@
 
 ashiato の compose が動かすもの、外への口、経路、依存関係をまとめる。準備と起動、端末の設定、ACL の中身は [README](../README.md) にある。
 
-`<ashiato のホスト>` と `<broker のホスト>` は genkan (https://github.com/ansanloms/genkan) で割り当てたホスト名に読み替える。
+`<ashiato のホスト>` と `<broker のホスト>` は前段のリバースプロキシ (Caddy) に割り当てたホスト名に読み替える。
 
 ## 構成図
 
@@ -12,7 +12,7 @@ flowchart LR
   phone_mqtt["端末 (MQTT モード)"]
   reader["読む側 (todaimori 等)"]
 
-  subgraph genkan["genkan の Caddy"]
+  subgraph proxy["前段の Caddy"]
     caddy_ashiato["https://&lt;ashiato のホスト&gt;"]
     caddy_broker["wss://&lt;broker のホスト&gt;"]
   end
@@ -48,20 +48,20 @@ flowchart LR
 
 位置は 2 つの経路で受ける。どちらで受けた位置も同じ `data/recorder/` に、user と device ごとに保存する。
 
-- HTTP: HTTP モードの端末が `https://<ashiato のホスト>/pub` に POST する。genkan の Caddy が `127.0.0.1:8083` へ proxy する。
-- MQTT: MQTT モードの端末が `wss://<broker のホスト>` (port 443) に繋ぎ、`owntracks/<username>/<deviceId>` に publish する。genkan の Caddy が `127.0.0.1:9001` へ proxy する。Recorder は 1883 で broker に繋ぎ、`owntracks/#` を購読して受ける。
+- HTTP: HTTP モードの端末が `https://<ashiato のホスト>/pub` に POST する。前段の Caddy が `127.0.0.1:8083` へ proxy する。
+- MQTT: MQTT モードの端末が `wss://<broker のホスト>` (port 443) に繋ぎ、`owntracks/<username>/<deviceId>` に publish する。前段の Caddy が `127.0.0.1:9001` へ proxy する。Recorder は 1883 で broker に繋ぎ、`owntracks/#` を購読して受ける。
 
 ### cmd (サーバから端末へ)
 
-端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。todaimori の server コンテナは genkan の Caddy を経由して `wss://<broker のホスト>` に繋ぎ、broker のユーザ `todaimori` で publish する。経緯は ansanloms/ashiato#2 にある。
+端末へ設定 (`setConfiguration` 等) を送る経路は、MQTT の `owntracks/<username>/<deviceId>/cmd` だけである。HTTP モードの端末にはサーバから設定を送れない。同じホストの todaimori の server コンテナは前段の Caddy を経由して `wss://<broker のホスト>` に繋ぎ、broker のユーザ `todaimori` で publish する。経緯は ansanloms/ashiato#2 にある。
 
 ### 読み取り
 
-読む側は `https://<ashiato のホスト>/api/0/*` で位置を読む。API の一覧は README にある。同じホストのコンテナからも同じ URL で読める。genkan がホストの docker bridge からの接続を通すためである。
+読む側は `https://<ashiato のホスト>/api/0/*` で位置を読む。API の一覧は README にある。同じホストのコンテナからも同じ URL で読める。前段の Caddy がホストの docker bridge からの接続を通すためである。
 
 ## 公開範囲と認証
 
-Recorder は認証を持たない。境界は 2 つある。genkan の Caddy が remote_ip で接続元を tailnet とホストの docker bridge に限ることと、127.0.0.1 への bind である。tailnet 内の端末と同じホストのコンテナは、誰でも位置を送れ、履歴を読める。127.0.0.1 にだけ公開しているので、LAN からは届かない。
+Recorder は認証を持たない。境界は 2 つある。前段の Caddy が remote_ip で接続元を tailnet とホストの docker bridge に限ることと、127.0.0.1 への bind である。tailnet 内の端末と同じホストのコンテナは、誰でも位置を送れ、履歴を読める。127.0.0.1 にだけ公開しているので、LAN からは届かない。
 
 broker は Recorder と違い、認証を持つ。パスワードと ACL で、匿名の接続は拒む。9001 は 127.0.0.1 にだけ公開しており、LAN からは届かない。1883 はホストに公開していない。
 
