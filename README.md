@@ -6,23 +6,9 @@
 
 ## 構成
 
-genkan (https://github.com/ansanloms/genkan) の Caddy が `https://<ashiato のホスト>` を受け、`127.0.0.1:8083` へ proxy する。Recorder はホストには 127.0.0.1 だけに公開する。`<ashiato のホスト>` と `<broker のホスト>` は、genkan で割り当てたホスト名に読み替える。
+genkan (https://github.com/ansanloms/genkan) の Caddy の後ろで、Recorder と MQTT broker (Mosquitto) を同じ compose で動かす。位置は HTTP (`/pub`) と MQTT の 2 経路で受け、サーバから端末へ cmd を送る経路は MQTT だけである。
 
-保存先は `data/recorder/` である。git には入れない。
-
-同じ compose に MQTT broker (Mosquitto) を置く。Recorder は次の 2 つの経路で位置を受ける。
-
-- HTTP: HTTP モードの端末が `/pub` に送る。
-- MQTT: MQTT モードの端末が broker に publish した位置を、Recorder が broker から購読して受ける。
-
-どちらで受けた位置も同じ `data/recorder/` に、user と device ごとに保存する。
-
-broker は、サーバから端末へ cmd (setConfiguration 等) を送る経路にもなる (ansanloms/ashiato#2)。
-
-- 9001 (WebSocket): 端末が繋ぐ。genkan の Caddy が proxy する (ansanloms/genkan#6)。ホストには 127.0.0.1 だけに公開する。
-- 1883 (TCP): この compose の network 内のコンテナだけが使う。ホストには公開しない。
-
-設定と ACL は `mosquitto/` に置く。パスワードと永続化データは `data/mosquitto/` に置く。git には入れない。
+構成図、経路、公開範囲と認証、broker への依存は [docs/architecture.md](docs/architecture.md) にまとめた。`<ashiato のホスト>` と `<broker のホスト>` は、genkan で割り当てたホスト名に読み替える。
 
 ## 準備と起動
 
@@ -106,17 +92,6 @@ Preferences > Connection で次を設定する。
 6. Client ID を一度決めて、以後変えない。broker は Client ID でセッションを区別し、圏外の端末宛ての cmd をそのセッションのキューに残す。変えると別のセッションになり、キューに残った cmd は届かない。既定は username と Device ID を連結し、小文字にして、単語に使える文字以外を除いたものである。
 7. サーバ側から設定を切り替えたいときは、Remote Configuration (リモートコマンド) を有効にする。cmd は `owntracks/<username>/<deviceId>/cmd` に届く。
 
-## broker への依存
-
-Recorder は MQTT も使うので、broker に依存する。
-
-- broker が止まっている、または `OTR_PASS` が broker の `recorder` のパスワードと合わない場合、Recorder は起動時に終了する。HTTP の受信 (`/pub`) と読む側の API (`/api/0/*`) も止まる。
-- 起動後に MQTT の接続が異常になると、Recorder は 10 秒ごとに再接続を試みる。その間隔の合間にしか HTTP を処理しないので、HTTP の応答が最大で 10 秒ほど遅れる。
-
-compose では、mosquitto が healthy になってから Recorder を起動する。healthy は 1883 が TCP 接続を受け付けることだけを見る。`recorder` のユーザがあるか、`OTR_PASS` が合っているかは見ないので、ユーザが無い、またはパスワードが違うと、Recorder はそれでも起動時に終了する。
-
-起動時の終了と 10 秒の遅れは、Recorder 1.0.7 のソース (recorder.c) を読んだ結果である。HTTP の待ち受けより先に `mosquitto_connect` を呼ぶ。メインループは MQTT の接続を 10 秒ごとに再試行する。実測はしていない。
-
 ## 読む側の API
 
 - `GET /api/0/last`: 各端末の最新の位置。
@@ -128,14 +103,6 @@ curl 'https://<ashiato のホスト>/api/0/locations?user=<user>&device=<device>
 ```
 
 ashiato と同じホストのコンテナ (todaimori の server 等) からも同じ URL で読める。genkan がホストの docker bridge からの接続を通すためである。
-
-## 公開範囲
-
-Recorder は認証を持たない。境界は genkan の Caddy の remote_ip による tailnet とホストの docker bridge への限定と、127.0.0.1 への bind である。tailnet 内の端末と同じホストのコンテナは、誰でも位置を送れ、履歴を読める。
-
-Recorder は 127.0.0.1 にだけ公開しているので、LAN からは届かない。
-
-broker は Recorder と違い、認証を持つ。パスワードと ACL で、匿名の接続は拒む。9001 は 127.0.0.1 にだけ公開しており、LAN からは届かない。1883 はホストに公開していない。
 
 ## 既存データの移行
 
