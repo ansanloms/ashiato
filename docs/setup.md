@@ -1,12 +1,12 @@
 # 準備と起動
 
-1. Recorder と mosquitto は uid と gid 1000 で動く。作業者が uid 1000 でなければ、`data/` の所有者を変える。
+1. Recorder・mosquitto・Reitti・postgis・redis は uid と gid 1000 で動く。作業者が uid 1000 でなければ、`data/` の所有者を変える。tile-cache は root で動き、`data/` を使わない。
 
    ```sh
-   sudo chown -R 1000:1000 data/recorder data/mosquitto
+   sudo chown -R 1000:1000 data/recorder data/mosquitto data/reitti
    ```
 
-2. `.env` を作り、`OTR_PASS` に broker のユーザ `recorder` のパスワードを単一引用符で囲んで書く。書き方の注意は `.env.example` にある。
+2. `.env` を作り、`OTR_PASS` に broker のユーザ `recorder` のパスワードを、`POSTGIS_PASSWORD` に Reitti の DB の任意のパスワードを、単一引用符で囲んで書く。書き方の注意は `.env.example` にある。
 
    ```sh
    cp .env.example .env
@@ -37,3 +37,5 @@
    ```sh
    docker compose up -d
    ```
+
+6. 続けて、[reitti.md](reitti.md) の手順で Reitti の初期設定をする。

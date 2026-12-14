@@ -1,12 +1,13 @@
 # ashiato
 
-スマホの OwnTracks (HTTP/MQTT モード) が送る位置を受けて保存する、OwnTracks Recorder を動かす repo である。
+スマホの OwnTracks (HTTP/MQTT モード) が送る位置を受けて保存する OwnTracks Recorder と、保存した位置を trip と移動手段つきで見る Reitti を動かす repo である。
 
 - 構成: [docs/architecture.md](docs/architecture.md)
 - 準備と起動: [docs/setup.md](docs/setup.md)
 - 端末の設定: [docs/device.md](docs/device.md)
+- Reitti の初期設定: [docs/reitti.md](docs/reitti.md)
 
-`<ashiato のホスト>` と `<broker のホスト>` は、前段のリバースプロキシに割り当てたホスト名に読み替える。
+`<ashiato のホスト>`、`<broker のホスト>`、`<reitti のホスト>` は、前段のリバースプロキシに割り当てたホスト名に読み替える。
 
 ## 読む側の API
 
