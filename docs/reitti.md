@@ -3,7 +3,7 @@
 Reitti の画面で行う設定をまとめる。compose の起動は [setup.md](setup.md) で済ませておく。
 
 1. 前段の Caddy で公開する前に、ssh のポート転送等で `http://127.0.0.1:8084/setup` を開き、admin を作る。理由: admin のパスワードが空の間は、最初に開いた者が admin を作れる。
-2. Settings > Geocoding で Paikka を無効にする。無効にしないと、滞在地点の座標が `geo.dedicatedcode.com` へ送られる。
+2. Settings > Geocoding で Paikka と OpenStreetMap Nominatim を無効にする。どちらも既定で有効で、無効にしないと滞在地点の座標が `geo.dedicatedcode.com` か `nominatim.openstreetmap.org` へ送られる。Paikka だけを無効にすると、Nominatim が代わりに使われる。
 3. Settings > Integrations で OwnTracks Recorder を設定する。
    - base URL は `http://recorder:8083` にする。
    - user と device id は Recorder に記録されているものにする。

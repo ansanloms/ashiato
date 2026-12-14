@@ -90,7 +90,7 @@ Reitti は自前のログインを持つ。127.0.0.1:8084 にだけ公開し、p
 Reitti は外へ次の通信を出す。
 
 - 地図タイル: tile-cache が `tiles.dedicatedcode.com` から取る。
-- 逆ジオコード: Paikka (`geo.dedicatedcode.com`) に滞在地点の座標を送る。既定で有効で、無効にする手順は [reitti.md](reitti.md) にある。
+- 逆ジオコード: Paikka (`geo.dedicatedcode.com`) か OpenStreetMap Nominatim (`nominatim.openstreetmap.org`) に滞在地点の座標を送る。どちらも既定で有効で、無効にする手順は [reitti.md](reitti.md) にある。
 - 更新確認: GitHub の API を呼ぶ。
 - 路上写真 (Panoramax): `api.panoramax.xyz` を呼ぶ。既定で有効で、無効にするには `compose.yaml` の reitti の `environment` に `PANORAMAX_BASE_URL: ""` を足す。`compose.yaml` はこの変数を reitti に渡していないので、`.env` に書いても効かない。
 
